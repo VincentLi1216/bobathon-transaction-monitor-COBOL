@@ -59,6 +59,7 @@ database/*.jar
 Code
 # Dependencies
 node_modules/
+api-layer/node_modules/
 package-lock.json
 
 # Logs
