@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交易監控系統 - Transaction Monitor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏦 信用卡交易監控系統</h1>
+            <p class="subtitle">Credit Card Transaction Monitoring System</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-tab="transactions">交易查詢</button>
+            <button class="tab" data-tab="cards">信用卡管理</button>
+            <button class="tab" data-tab="merchants">商家管理</button>
+            <button class="tab" data-tab="alerts">警示管理</button>
+        </nav>
+
+        <main>
+            <!-- Transactions Tab -->
+            <section id="transactions" class="tab-content active">
+                <div class="section-header">
+                    <h2>交易記錄</h2>
+                    <button class="btn btn-primary" onclick="loadTransactions()">🔄 重新整理</button>
+                </div>
+                <div class="filters">
+                    <input type="text" id="cardIdFilter" placeholder="信用卡 ID">
+                    <input type="number" id="hoursFilter" placeholder="最近幾小時" value="24">
+                    <input type="number" id="amountFilter" placeholder="金額門檻" value="10000">
+                    <button class="btn" onclick="filterTransactions()">🔍 篩選</button>
+                </div>
+                <div id="transactionsTable" class="data-table"></div>
+            </section>
+
+            <!-- Cards Tab -->
+            <section id="cards" class="tab-content">
+                <div class="section-header">
+                    <h2>信用卡列表</h2>
+                    <button class="btn btn-primary" onclick="loadCards()">🔄 重新整理</button>
+                </div>
+                <div id="cardsTable" class="data-table"></div>
+            </section>
+
+            <!-- Merchants Tab -->
+            <section id="merchants" class="tab-content">
+                <div class="section-header">
+                    <h2>商家列表</h2>
+                    <button class="btn btn-primary" onclick="loadMerchants()">🔄 重新整理</button>
+                </div>
+                <div id="merchantsTable" class="data-table"></div>
+            </section>
+
+            <!-- Alerts Tab -->
+            <section id="alerts" class="tab-content">
+                <div class="section-header">
+                    <h2>警示記錄</h2>
+                    <button class="btn btn-primary" onclick="loadAlerts()">🔄 重新整理</button>
+                </div>
+                <div id="alertsTable" class="data-table"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>🚀 Powered by COBOL + Node.js + SQLite</p>
+            <p class="api-status">API Status: <span id="apiStatus">檢查中...</span></p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

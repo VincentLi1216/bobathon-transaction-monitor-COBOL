@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IBM Bob Workshop - 信用卡交易監控系統挑戰</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="workshop-theme.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>💳 信用卡交易監控系統</h1>
+      <p class="subtitle">IBM Bob Workshop 挑戰 - COBOL 交易驗證邏輯</p>
+      <p class="company"></p>
+      <div class="challenge-badge">⏱️ 時長：1 小時 | 難度：⭐⭐⭐⭐ 中高</div>
+    </header>
+
+    <!-- 專案資源 -->
+    <div class="section">
+      <h2>📦 專案資源</h2>
+      <div class="success-box">
+        <h4>🔗 取得專案</h4>
+        <p style="margin-bottom: 12px;">請依講師提供的方式取得專案（clone repository 或解壓縮專案檔），並切換到 <code>challenge</code> 分支開始挑戰：</p>
+        <pre>git checkout challenge</pre>
+        <p style="margin-top: 12px; font-size: 0.9rem; color: var(--muted);">
+          專案根目錄的 <code>README.md</code> 是最完整的技術規格文件，遇到不確定的地方請先查它。
+        </p>
+      </div>
+
+      <div class="warning-box" style="margin-top: 24px;">
+        <h4>💡 開發流程建議</h4>
+        <p style="margin-bottom: 16px;">建議學員採用以下開發流程，充分運用 Bob 的 Plan 與 Code 模式：</p>
+
+        <div style="margin-left: 20px;">
+          <p style="margin-bottom: 12px;"><strong>1️⃣ 規劃階段 (Plan 模式)</strong></p>
+          <ul style="margin-left: 24px; margin-bottom: 16px;">
+            <li>使用 <strong>Plan 模式</strong>讓 Bob 讀懂 <code>README.md</code> 和已完成的參考程式（<code>TXNQRY01.cbl</code>、<code>TXNQRY04.cbl</code>）</li>
+            <li>確認每支待實作程式的輸入 / 輸出 JSON 格式，以及需要組出的 SQL 邏輯</li>
+            <li>釐清哪些欄位、copybook、共用段落（如 <code>DBQRYPROC.cpy</code>）可以直接沿用</li>
+            <li>產出實作順序與測試方式</li>
+          </ul>
+
+          <p style="margin-bottom: 12px;"><strong>2️⃣ 開發階段 (Code 模式)</strong></p>
+          <ul style="margin-left: 24px; margin-bottom: 16px;">
+            <li>切換至 <strong>Code 模式</strong>，逐支填入 <code>PROCEDURE DIVISION</code> 裡的 <code>TODO</code> 段落</li>
+            <li>每改完一支就單獨編譯、用 <code>echo '{...}' | ./cobol/build/bin/程式名稱</code> 測試，不用整套系統都跑起來才能驗證</li>
+            <li>使用 Bob 的程式碼生成與重構功能加速 COBOL 撰寫</li>
+          </ul>
+
+          <p style="margin-bottom: 12px;"><strong>3️⃣ 模式切換技巧</strong></p>
+          <ul style="margin-left: 24px;">
+            <li>SQL 邏輯或 JSON 格式想不清楚時，切回 Plan 模式重新梳理</li>
+            <li>確定寫法後，切到 Code 模式直接動手</li>
+          </ul>
+        </div>
+
+        <p style="margin-top: 16px; padding: 12px; background: rgba(0, 102, 204, 0.05); border-radius: 6px; border-left: 3px solid var(--accent);">
+          <strong>💡 提示</strong>：COBOL 對大部分學員都是陌生語言，善用 Bob 讀懂既有程式碼、解釋語法，會比自己硬啃快很多。
+        </p>
+      </div>
+    </div>
+
+    <!-- 挑戰概述 -->
+    <div class="section">
+      <h2>🎯 挑戰概述</h2>
+      <div class="challenge-box">
+        <h3>你的任務</h3>
+        <p>你是資深開發工程師，公司的信用卡交易監控系統核心業務邏輯是用 <strong>COBOL</strong> 撰寫的。系統的查詢功能已經完成，但<strong>交易異常偵測與警示管理</strong>這兩塊還沒寫完，你的任務就是把它補完。</p>
+        <p>你將使用 <strong>IBM Bob</strong> 作為 AI 開發助手，在陌生的 COBOL 語言環境裡，快速理解既有程式碼的寫法並補齊剩下的邏輯。</p>
+      </div>
+
+      <div class="warning-box">
+        <h4>⚠️ 重要提醒</h4>
+        <p>這是一個<strong>開放式挑戰</strong>，我們不會提供詳細的實作步驟，只會提供每支程式的輸入 / 輸出規格。你需要：</p>
+        <ul>
+          <li>自行閱讀已完成的參考程式，理解專案慣用的寫法</li>
+          <li>善用 IBM Bob 的各種功能來加速 COBOL 開發</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 學習目標 -->
+    <div class="section">
+      <h2>🎓 學習目標</h2>
+      <p style="margin-bottom: 20px;">完成本挑戰後，你將能夠：</p>
+      <div class="objectives-list">
+        <ul>
+          <li>使用 Bob 在COBOL程式碼中閱讀既有程式碼並延續其寫法新增功能</li>
+          <li>理解一種少見但實用的整合模式：COBOL 透過 <code>CALL 'SYSTEM'</code> shell 出去呼叫 <code>sqlite3</code> CLI 存取資料庫</li>
+          <li>建立自訂 Slash Command 提升開發效率</li>
+          <li>撰寫專案 Rules 確保程式碼品質與安全性</li>
+          <li>建立 AGENTS.md 指導 AI 助手</li>
+          <li>實作金融系統的安全最佳實踐（SQL Injection、Shell Injection 防護）</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 功能需求 -->
+    <div class="section">
+      <h2>📋 功能需求</h2>
+      <p style="margin-bottom: 20px;">你需要補齊以下 8 支 COBOL 程式，分成兩大類：</p>
+
+      <div class="requirements-grid">
+        <div class="requirement-card">
+          <h4>🚨 異常偵測模組（3 支）</h4>
+          <p style="margin-bottom: 12px; color: var(--muted); font-size: 0.95rem;">
+            <strong>功能說明</strong>：針對交易資料進行異常模式偵測，都是獨立的 COBOL 執行檔，透過 stdin 讀 JSON、stdout 印 JSON
+          </p>
+          <ul>
+            <li>✅ <code>TXNVAL01.cbl</code> 高額交易偵測：單筆金額 ≥ 50,000 元</li>
+            <li>✅ <code>TXNVAL02.cbl</code> 頻繁交易偵測：1 小時內同一卡片 &gt; 5 筆交易</li>
+            <li>✅ <code>TXNVAL03.cbl</code> 重複交易偵測：5 分鐘內同卡片、同商店、同金額</li>
+          </ul>
+          <div style="margin-top: 16px; padding: 12px; background: rgba(0, 102, 204, 0.05); border-radius: 6px; border-left: 3px solid var(--accent);">
+            <p style="font-size: 0.9rem; margin-bottom: 8px;"><strong>實作方式</strong>：</p>
+            <ul style="font-size: 0.9rem; color: var(--muted);">
+              <li>TXNVAL02 / TXNVAL03 需要真的查詢 SQLite（用 <code>COPY DBQRYPROC.</code> 這段共用邏輯），不能用假資料模擬</li>
+              <li>警示的實際寫入交給 <code>ALERTMGR.cbl</code> 處理，這三支只需要回報驗證結果</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="requirement-card">
+          <h4>📊 警示管理與查詢模組（5 支）</h4>
+          <p style="margin-bottom: 12px; color: var(--muted); font-size: 0.95rem;">
+            <strong>功能說明</strong>：管理警示記錄，以及補齊剩餘的交易查詢與統計程式
+          </p>
+          <ul>
+            <li>🔔 <code>ALERTMGR.cbl</code>：建立、查詢、更新警示（5 種操作）</li>
+            <li>🔍 <code>TXNQRY02/03/05.cbl</code>：依 ID / 卡片 / 金額門檻查詢交易</li>
+            <li>📈 <code>TXNSTAT.cbl</code>：交易統計（總數、金額、各狀態筆數）</li>
+          </ul>
+          <div style="margin-top: 16px; padding: 12px; background: rgba(0, 168, 150, 0.05); border-radius: 6px; border-left: 3px solid var(--accent2);">
+            <p style="font-size: 0.9rem; margin-bottom: 8px;"><strong>實作方式</strong>：</p>
+            <ul style="font-size: 0.9rem; color: var(--muted);">
+              <li>都是組 SQL 存進 <code>WS-QRY-SQL</code>，<code>COPY DBQRYPROC.</code> 呼叫 sqlite3，再組出回傳 JSON</li>
+              <li>可以直接照抄 <code>TXNQRY01.cbl</code> / <code>TXNQRY04.cbl</code> 的寫法</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 系統架構 -->
+    <div class="section">
+      <h2>🏗️ 系統架構</h2>
+      <p style="margin-bottom: 16px;">跟一般 Web 專案不太一樣，這裡沒有資料庫伺服器、沒有 ORM，資料流是這樣的：</p>
+      <pre>瀏覽器（frontend/，純 HTML/CSS/JS）
+   │  HTTP
+   ▼
+Node.js Express API（api-layer/，port 8000）
+   │  spawn 子行程，stdin/stdout 傳遞 JSON
+   ▼
+COBOL 執行檔（cobol/，GnuCOBOL 編譯）
+   │  CALL 'SYSTEM' 執行 shell 指令
+   ▼
+sqlite3 CLI  →  database/uitc_db.sqlite3（單一檔案資料庫）</pre>
+      <p style="margin-top: 16px; font-size: 0.9rem; color: var(--muted);">
+        沒有 H2、沒有 JDBC、沒有 Java：GnuCOBOL 編譯出來的是原生執行檔，資料庫用的是 SQLite，透過 shell 出去呼叫 <code>sqlite3</code> CLI 存取，這是能讓 COBOL 簡單連上真實資料庫的作法。
+      </p>
+    </div>
+
+    <!-- 現有功能 -->
+    <div class="section">
+      <h2>✅ 已完成功能（參考範例，不用動）</h2>
+      <p style="margin-bottom: 20px;">以下功能已經實作完成，可以直接參考它們的寫法：</p>
+
+      <div class="evaluation-table">
+        <table>
+          <thead>
+            <tr>
+              <th>項目</th>
+              <th>對應 API / 位置</th>
+              <th>功能說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>TXNQRY01.cbl</code></td>
+              <td>GET /api/transactions</td>
+              <td>查詢所有交易（無參數查詢範例）</td>
+            </tr>
+            <tr>
+              <td><code>TXNQRY04.cbl</code></td>
+              <td>GET /api/transactions/recent?hours=</td>
+              <td>查詢最近 N 小時交易（有參數查詢範例）</td>
+            </tr>
+            <tr>
+              <td><code>DBQRYENV/DBQRYFD/DBQRYWS/DBQRYPROC</code></td>
+              <td>cobol/copybooks/</td>
+              <td>共用 SQLite 查詢框架：組好 SQL 後 <code>COPY DBQRYPROC.</code> 就能執行查詢</td>
+            </tr>
+            <tr>
+              <td><code>LOGGER.cbl</code> / <code>DATEUTIL.cbl</code></td>
+              <td>cobol/utils/</td>
+              <td>日誌與日期時間工具模組</td>
+            </tr>
+            <tr>
+              <td>前端頁面 + API 路由 + cobol-bridge.js</td>
+              <td>frontend/、api-layer/</td>
+              <td>負責呼叫 COBOL 執行檔並把結果轉成 HTTP 回應</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 待實作模組 -->
+    <div class="section">
+      <h2>🔌 待實作模組（8 支，你的挑戰）</h2>
+      <p style="margin-bottom: 20px;">每支程式現在都只剩 <code>*&gt; TODO</code> 骨架：規格說明（<code>IDENTIFICATION DIVISION</code>）和資料宣告（<code>DATA DIVISION</code>）都還在，但邏輯要你自己補。</p>
+
+      <div class="evaluation-table" style="overflow-x: auto;">
+        <table style="min-width: 900px;">
+          <thead>
+            <tr>
+              <th>檔案</th>
+              <th>對應 API</th>
+              <th>輸入 (stdin JSON)</th>
+              <th>輸出 (stdout JSON)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>TXNVAL01.cbl</code></td>
+              <td>POST /transactions/:id/validate</td>
+              <td><code>{"transactionId":123,"amount":65000,"cardId":1}</code></td>
+              <td><code>{"alertFlag":"Y","alertMessage":"...","returnCode":0}</code></td>
+            </tr>
+            <tr>
+              <td><code>TXNVAL02.cbl</code></td>
+              <td>POST /transactions/:id/validate</td>
+              <td><code>{"cardId":1,"transactionId":123}</code></td>
+              <td><code>{"alertFlag":"Y","alertMessage":"...","returnCode":0}</code></td>
+            </tr>
+            <tr>
+              <td><code>TXNVAL03.cbl</code></td>
+              <td>POST /transactions/:id/validate</td>
+              <td><code>{"cardId":1,"merchantId":5,"amount":250,"transactionId":123}</code></td>
+              <td><code>{"alertFlag":"Y","alertMessage":"...","returnCode":0}</code></td>
+            </tr>
+            <tr>
+              <td><code>ALERTMGR.cbl</code></td>
+              <td>GET/POST/PUT /alerts/...</td>
+              <td>依 operation，例如 <code>{"operation":"CREATE","transactionId":123,"alertType":"HIGH_AMOUNT"}</code></td>
+              <td>依 operation 而定的 JSON</td>
+            </tr>
+            <tr>
+              <td><code>TXNQRY02.cbl</code></td>
+              <td>GET /transactions/:id</td>
+              <td><code>{"id":123}</code></td>
+              <td><code>{"status":"success","data":{...}}</code></td>
+            </tr>
+            <tr>
+              <td><code>TXNQRY03.cbl</code></td>
+              <td>GET /transactions/card/:cardId</td>
+              <td><code>{"cardId":1}</code></td>
+              <td><code>{"status":"success","data":[...],"count":N}</code></td>
+            </tr>
+            <tr>
+              <td><code>TXNQRY05.cbl</code></td>
+              <td>GET /transactions/high-amount</td>
+              <td><code>{"threshold":50000}</code></td>
+              <td><code>{"status":"success","data":[...],"count":N}</code></td>
+            </tr>
+            <tr>
+              <td><code>TXNSTAT.cbl</code></td>
+              <td>GET /transactions/statistics</td>
+              <td>（無）</td>
+              <td><code>{"status":"success","data":{...}}</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warning-box" style="margin-top: 24px;">
+        <h4>💡 ALERTMGR 的 5 種操作</h4>
+        <p style="margin-bottom: 12px;"><code>ALERTMGR.cbl</code> 要依 <code>operation</code> 欄位分派到 5 種行為，對應 5 支 API：</p>
+        <ul style="margin-left: 24px;">
+          <li><code>CREATE</code> ← POST /api/alerts（建立新警示）</li>
+          <li><code>QUERY_ALL</code> ← GET /api/alerts（查詢全部）</li>
+          <li><code>QUERY_BY_ID</code> ← GET /api/alerts/:id（依警示 ID 查詢）</li>
+          <li><code>QUERY_BY_TXN</code> ← GET /api/alerts/transaction/:txnId（依交易 ID 查詢）</li>
+          <li><code>UPDATE_STATUS</code> ← PUT /api/alerts/:id/status（更新處理狀態）</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bob 功能產出 -->
+    <div class="section">
+      <h2>🤖 產出要求</h2>
+      <p style="margin-bottom: 20px;">除了功能實作，你還需要建立以下 Bob 相關文件：</p>
+      <p style="margin-bottom: 20px;">可參考 <a href="https://owhc.github.io/bob-cheatsheet/">Bob Cheatsheet</a></p>
+      <div class="deliverables">
+        <h4>必要產出</h4>
+        <ul>
+          <li><strong>自訂 Slash Command</strong>：建立 <code>/security-scan</code> 指令
+            <br><span style="font-size: 0.9rem; color: var(--muted);">用途：檢查 COBOL 組 SQL 字串（<code>STRING ... INTO WS-QRY-SQL</code>）和組 shell 指令（<code>CALL 'SYSTEM'</code>）時，有沒有把使用者輸入直接串進去而沒有做逃脫處理，可能導致 SQL Injection 或 Shell Injection</span>
+          </li>
+          <li><strong>編碼規範</strong>：撰寫 <code>.bob/rules/coding-standards.md</code>（例如：欄位命名、JSON 輸出格式一致性、如何重用 <code>DBQRYPROC</code>）</li>
+          <li><strong>安全規範</strong>：撰寫 <code>.bob/rules/security-rules.md</code>（例如：組 SQL / shell 指令前必須驗證或逃脫輸入、信用卡號遮罩顯示）</li>
+          <li><strong>AI 指引</strong>：建立 <code>.bob/AGENTS.md</code></li>
+        </ul>
+      </div>
+
+      <div class="success-box">
+        <h4>💡 提示</h4>
+        <p>這些文件是幫助你更有效使用 Bob 的關鍵工具。Slash Command 可以讓 Bob 執行特定的分析任務，尤其是這個專案裡 COBOL 用字串組 SQL / shell 指令的寫法，很值得認真檢查一次。</p>
+      </div>
+    </div>
+
+    <!-- 如何開始 -->
+    <div class="section">
+      <h2>📖 如何開始</h2>
+      <p style="margin-bottom: 20px;">本專案提供完整的查詢功能與共用框架，你需要在此基礎上補齊異常偵測與警示管理邏輯。以下步驟以 <strong>Windows + WSL2</strong> 為主，全程在 WSL2 的 Ubuntu 終端機裡操作。</p>
+
+      <div class="warning-box">
+        <h4>⏰ 請提前準備好環境</h4>
+        <p>挑戰時間只有 <strong>1 小時</strong>，環境安裝（尤其是 WSL2）請在工作坊<strong>開始前</strong>就先完成，把 1 小時完全留給寫程式。如果還沒安裝，請務必提早進行下面步驟 1。</p>
+      </div>
+
+      <div class="challenge-box" style="margin-top: 24px;">
+        <h3>步驟 1：安裝環境（WSL2 + Ubuntu）</h3>
+        <p style="margin-bottom: 12px;"><strong>本專案必須在 WSL2 裡操作，不能用原生 Windows cmd / PowerShell。</strong></p>
+        <p style="margin-bottom: 16px;">原因：COBOL 程式內部用 <code>CALL 'SYSTEM'</code> 執行 shell 指令去呼叫 <code>sqlite3</code>，指令裡用了 <code>2&gt;/dev/null</code>、<code>rm -f</code> 這種 Unix shell 語法，在原生 Windows 上會直接失敗——不是換個安裝方式就能解決，是整個 shell 語意不一樣。WSL2 提供真正的 Linux 環境才能正常執行。</p>
+
+        <p style="margin-bottom: 8px;"><strong>1-1　安裝 WSL2：</strong></p>
+        <ul style="margin-left: 24px; margin-bottom: 16px;">
+          <li>開啟 PowerShell（以<strong>系統管理員</strong>身分執行），輸入 <code>wsl --install</code>，重新開機</li>
+          <li>重開機後會自動開啟「Ubuntu」視窗，依畫面指示設定使用者帳號與密碼</li>
+          <li>之後每次開發都從這個「Ubuntu」終端機視窗操作，不要用 cmd / PowerShell / Git Bash</li>
+        </ul>
+
+        <p style="margin-bottom: 8px;"><strong>1-2　在 Ubuntu 終端機裡安裝 GnuCOBOL / sqlite3 / Node.js：</strong></p>
+        <pre>sudo apt-get update
+sudo apt-get install gnucobol sqlite3
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt-get install -y nodejs</pre>
+
+        <p style="margin-bottom: 8px;"><strong>1-3　把專案放到 WSL 檔案系統裡：</strong></p>
+        <p style="margin-bottom: 16px;">把專案資料夾放在 WSL 的家目錄下（例如 <code>~/transaction-monitor</code>），<strong>不要</strong>留在 <code>/mnt/c/...</code>（也就是 Windows 那顆磁碟）下操作，否則檔案讀寫會慢很多，編譯速度也會有感變慢。</p>
+
+        <p style="margin-bottom: 8px;"><strong>1-4　瀏覽器照樣留在 Windows 端開：</strong></p>
+        <p>之後啟動系統後，直接在 Windows 的瀏覽器打開 <code>http://localhost:8000</code> 即可，WSL2 有內建的 localhost 轉發，不需要額外設定。</p>
+
+        <p style="margin-top: 16px; padding: 12px; background: rgba(0, 102, 204, 0.05); border-radius: 6px; border-left: 3px solid var(--accent); font-size: 0.9rem;">
+          💡 如果你不是用 Windows（例如自備 Mac），可以跳過 WSL2，改用 <code>brew install gnucobol node sqlite</code> 安裝，其餘步驟完全相同。
+        </p>
+      </div>
+
+      <div class="challenge-box" style="margin-top: 24px;">
+        <h3>步驟 2：初始化資料庫</h3>
+        <p style="margin-bottom: 12px;">在 Ubuntu 終端機裡，切到專案資料夾後執行：</p>
+        <pre>sqlite3 database/uitc_db.sqlite3 &lt; database/schema.sql
+sqlite3 database/uitc_db.sqlite3 &lt; database/mock-data.sql</pre>
+
+        <h3 style="margin-top: 24px;">步驟 3：編譯 COBOL 程式</h3>
+        <p style="margin-bottom: 12px;"><code>cobol/utils/</code> 是共用模組（<code>-m</code>）；<code>cobol/programs/</code> 和 <code>cobol/modules/</code> 是 Node.js 直接執行的獨立程式（<code>-x</code>）：</p>
+        <pre>mkdir -p cobol/build/bin
+for f in cobol/utils/*.cbl; do
+  cobc -m -I cobol/copybooks -o "cobol/build/bin/$(basename "$f" .cbl)" "$f"
+done
+for f in cobol/programs/*.cbl cobol/modules/*.cbl; do
+  cobc -x -I cobol/copybooks -o "cobol/build/bin/$(basename "$f" .cbl)" "$f"
+done</pre>
+
+        <h3 style="margin-top: 24px;">步驟 4：啟動 API</h3>
+        <pre>cd api-layer
+npm install
+cp .env.example .env
+npm start</pre>
+        <p style="margin-top: 12px;">伺服器會在 <strong>port 8000</strong> 啟動，回到 Windows 瀏覽器打開：</p>
+        <ul style="margin-left: 24px;">
+          <li><strong>前端介面</strong>: <a href="http://localhost:8000" target="_blank">http://localhost:8000</a></li>
+          <li><strong>API 端點</strong>: <a href="http://localhost:8000/api" target="_blank">http://localhost:8000/api</a></li>
+          <li><strong>健康檢查</strong>: <a href="http://localhost:8000/health" target="_blank">http://localhost:8000/health</a></li>
+        </ul>
+
+        <h3 style="margin-top: 24px;">步驟 5：用 Bob 開始開發</h3>
+        <ul style="margin-left: 24px; font-size: 0.95rem;">
+          <li>📖 閱讀 <code>README.md</code>，了解架構跟 8 支待實作程式的規格</li>
+          <li>🔍 請 Bob 分析 <code>TXNQRY01.cbl</code>、<code>TXNQRY04.cbl</code> 的寫法</li>
+          <li>⚙️ 逐支填入 <code>PROCEDURE DIVISION</code> 裡的 <code>TODO</code> 段落</li>
+          <li>🧪 每支改完就編譯、用 <code>echo '{...}' | ./cobol/build/bin/程式名稱</code> 單獨測試</li>
+        </ul>
+      </div>
+
+      <div class="warning-box" style="margin-top: 24px;">
+        <h4>⚠️ 常見問題</h4>
+        <p><strong>Q: 在 Windows 上一直遇到奇怪的錯誤？</strong></p>
+        <p style="margin-left: 24px; margin-bottom: 12px;">A: 先確認你是在 WSL2 的 Ubuntu 終端機裡操作，而不是 cmd / PowerShell / Git Bash——這個專案的 shell 相依性只在 WSL2 裡驗證過。</p>
+
+        <p><strong>Q: 編譯失敗？</strong></p>
+        <p style="margin-left: 24px; margin-bottom: 12px;">A: 確認 <code>cobc --version</code> 能執行、copybook 路徑（<code>-I cobol/copybooks</code>）正確，看完整錯誤訊息。</p>
+
+        <p><strong>Q: API 呼叫 COBOL 沒反應或報錯？</strong></p>
+        <p style="margin-left: 24px; margin-bottom: 12px;">A: 確認執行檔已編譯在 <code>cobol/build/bin/</code>，先用 <code>echo '{...}' | ./cobol/build/bin/程式名稱</code> 單獨測試，排除是 COBOL 邏輯問題還是 API 串接問題。</p>
+
+        <p><strong>Q: COBOL 程式回傳空結果或查詢失敗？</strong></p>
+        <p style="margin-left: 24px; margin-bottom: 12px;">A: 確認 <code>sqlite3</code> 指令在 PATH 裡（<code>which sqlite3</code>），以及 <code>database/uitc_db.sqlite3</code> 已經跑過步驟 2 初始化。</p>
+
+        <p><strong>Q: Port 8000 已被佔用？</strong></p>
+        <p style="margin-left: 24px;">A: 修改 <code>api-layer/.env</code> 裡的 <code>PORT</code>。</p>
+      </div>
+    </div>
+
+    <!-- 時間分配 -->
+    <div class="section">
+      <h2>⏱️ 建議時間分配</h2>
+      <p style="margin-bottom: 20px; font-size: 0.9rem; color: var(--muted);">前提：WSL2 環境已提前安裝好（見上方「請提前準備好環境」），下面 60 分鐘全部用在開發上。</p>
+      <div class="time-allocation">
+        <div class="time-block">
+          <div class="time">5分</div>
+          <div class="label">環境確認<br>（cobc / node / sqlite3）</div>
+        </div>
+        <div class="time-block">
+          <div class="time">10分</div>
+          <div class="label">研讀參考程式<br>規劃 8 支邏輯</div>
+        </div>
+        <div class="time-block">
+          <div class="time">30分</div>
+          <div class="label">實作 3 個偵測模組<br>+ ALERTMGR</div>
+        </div>
+        <div class="time-block">
+          <div class="time">10分</div>
+          <div class="label">實作查詢/統計程式</div>
+        </div>
+        <div class="time-block">
+          <div class="time">5分</div>
+          <div class="label">測試與<br>最終檢查</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 完成檢查清單 -->
+    <div class="section">
+      <h2>✅ 完成檢查清單</h2>
+      <div class="evaluation-table">
+        <table>
+          <thead>
+            <tr>
+              <th>檢查項目</th>
+              <th>檢查重點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>功能完整性</strong></td>
+              <td>
+                • 8 支程式都能正確編譯<br>
+                • 3 種異常偵測規則正確運作（含邊界情況：金額剛好等於門檻、時間剛好卡在窗口邊界）<br>
+                • ALERTMGR 五種操作都正常運作<br>
+                • 查詢 / 統計程式回傳格式正確
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Bob 功能應用</strong></td>
+              <td>
+                • 自訂 Slash Command 可用<br>
+                • Rules 完整且實用<br>
+                • AGENTS.md 清晰明確
+              </td>
+            </tr>
+            <tr>
+              <td><strong>程式碼品質</strong></td>
+              <td>
+                • 符合編碼規範<br>
+                • 組 SQL / shell 指令時有做輸入驗證或逃脫處理<br>
+                • 良好的段落結構，沿用專案既有 pattern
+              </td>
+            </tr>
+            <tr>
+              <td><strong>驗證與文件</strong></td>
+              <td>
+                • 每支程式都有實際跑過測試（不只是編譯過）<br>
+                • 涵蓋邊界情況，不是只測正常輸入<br>
+                • 說明清楚易懂
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 技術環境 -->
+    <div class="section">
+      <h2>🛠️ 技術環境</h2>
+      <div class="requirements-grid">
+        <div class="requirement-card">
+          <h4>📦 技術棧</h4>
+          <ul>
+            <li>GnuCOBOL 3.x</li>
+            <li>Node.js v18+ / Express</li>
+            <li>SQLite（單一檔案資料庫）</li>
+            <li>純 HTML/CSS/JavaScript 前端</li>
+          </ul>
+        </div>
+
+        <div class="requirement-card">
+          <h4>🎯 已提供的部分</h4>
+          <ul>
+            <li>Copybooks（資料結構 + 共用查詢框架）已提供</li>
+            <li>TXNQRY01 / TXNQRY04 完整範例已提供</li>
+            <li>Node.js API 層與前端已完成</li>
+            <li>需補齊 8 支業務邏輯 / 查詢程式</li>
+          </ul>
+        </div>
+
+        <div class="requirement-card">
+          <h4>🔧 開發工具</h4>
+          <ul>
+            <li>IBM Bob IDE</li>
+            <li>Git 版本控制</li>
+            <li>GnuCOBOL (<code>cobc</code>)、sqlite3 CLI</li>
+            <li>curl / Postman 測試 API</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>
+      <h2>🚀 準備好接受挑戰了嗎？</h2>
+      <p>這是一個開放式的實戰挑戰</p>
+      <p>發揮你的創意，善用 IBM Bob，展現你的開發實力！</p>
+      <a href="#" class="cta-button">開始挑戰 →</a>
+
+      <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border);">
+        <p style="font-size: 0.9rem; color: var(--muted);">
+          💡 記住：沒有標準答案，只要達成學習目標並完成檢查清單即可！
+        </p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
