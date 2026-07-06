@@ -125,6 +125,17 @@ done
 
 改完某一支程式後，只要重新編譯那一支即可（範例見下方「🎓 學員挑戰」章節）。
 
+### ⚠️ 編輯 .cbl / .cpy 時務必注意：固定格式（fixed-format）的欄位規則
+
+這個專案的 COBOL 原始碼都是 **fixed-format**（不是 free-format）。這代表每一行有嚴格的欄位規定，用編輯器或 AI 工具修改程式碼時很容易在不知不覺間破壞它，而且編譯器噴出來的錯誤訊息常常完全看不出真正原因、會誤導去查邏輯錯誤。改 COBOL 檔案前後，請注意：
+
+1. **每一行程式碼要從第 8 欄開始**（第 1-6 欄是序號區、第 7 欄是指示區，通常保留空白）。如果任何一行（尤其是檔案第 1 行 `IDENTIFICATION DIVISION.`）開頭的空白被刪掉、變成從第 1 欄開始，GnuCOBOL 會把整個檔案誤判成 free-format，接著解析 fixed-format 的 copybook 時就會整個炸開，跑出一長串看起來像是嚴重語法錯誤、但其實只是「縮排被刪掉」的錯誤訊息。
+   - 檢查方式：`head -1 檔案.cbl | cat -A`（或直接目視），確認開頭有跟其他行一致的空白縮排。
+2. **每一行不能超過第 72 欄**（第 73-80 欄是被忽略的識別區）。如果編輯時把字串常值（literal）或陳述式改長，導致整行超過 72 欄，超過的字元（常常是字串結尾的引號、或該行句尾的句點）會被靜靜地截斷，導致完全不相關的錯誤，例如 `continuation character expected`，或編譯器指著「下一行」說某個段落名稱 `is not defined`。
+   - 檢查方式：`awk '{ if (length($0) > 72) print NR": "length($0) }' 檔案.cbl`，找出超過 72 欄的行。
+
+**除錯順序建議**：改完 `.cbl`/`.cpy` 之後編譯失敗，**先跑上面兩個檢查指令排除欄位問題**，再去懷疑邏輯寫錯。編譯器回報的錯誤位置/訊息在欄位被破壞的情況下經常是誤導性的（指向的行號、缺少定義的段落名稱都不是真正壞掉的地方）。
+
 ### 安裝依賴並啟動 API
 
 ```bash
@@ -227,7 +238,7 @@ tail -f logs/application.log   # COBOL 日誌 (若有寫入)
 
 **常見問題**：
 
-- **編譯失敗**：確認 `cobc --version` 能跑、copybook 路徑（`-I cobol/copybooks`）正確、看完整錯誤訊息。
+- **編譯失敗**：確認 `cobc --version` 能跑、copybook 路徑（`-I cobol/copybooks`）正確、看完整錯誤訊息。**如果錯誤訊息看起來像整個檔案的語法都壞掉（例如 `free format detected`、大量 `invalid symbol`、`continuation character expected`、或指著某一行說一個明明存在的段落名稱 `is not defined`），先去查「編譯 COBOL 程式」章節裡的固定格式欄位規則，很可能是縮排或行長被改壞，不是邏輯錯誤。**
 - **API 呼叫 COBOL 沒反應 / 回傳錯誤**：確認執行檔已編譯在 `cobol/build/bin/`、有執行權限、直接用上面「直接跑執行檔測試」的方式單獨測那支程式，排除是 COBOL 問題還是 API 串接問題。
 - **COBOL 程式回傳空結果或查詢失敗**：確認 `sqlite3` 指令在 PATH 裡（`which sqlite3` / `sqlite3 --version`），以及 `database/uitc_db.sqlite3` 存在（跑過上面「初始化資料庫」步驟）。
 - **Windows 上一堆奇怪的錯誤**：先確認你是在 WSL2 的 Ubuntu 終端機裡操作，而不是 cmd / PowerShell / Git Bash——這個專案的 shell 相依性只在 WSL2 裡驗證過。
